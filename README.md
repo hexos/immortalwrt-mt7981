@@ -64,6 +64,21 @@ echo 0 > /sys/class/gpio/modem_power/value
 - kmod-usb-net-cdc-ether
 - kmod-usb-net-rndis
 - kmod-mtd-rw
+- luci-app-ksmbd / ksmbd-server / ksmbd-hotplug / ksmbd-avahi-service（SMB 网络共享）
+- luci-app-diskman（磁盘分区 / 挂载管理，含 btrfs-progs / lsblk）
+
+---
+
+## USB / 移动硬盘 / 网络共享
+
+移植自 [aini10000na/Cudy-tr3000-v1-immortalwrt-mt798x](https://github.com/aini10000na/Cudy-tr3000-v1-immortalwrt-mt798x)，并在三个 config 中启用：
+
+- **USB 主机控制器与工具**：`kmod-usb-core` / `kmod-usb2` / `kmod-usb3` / `kmod-usb-xhci-hcd` / `kmod-usb-xhci-mtk` / `kmod-usb-ohci` / `kmod-usb-uhci`、`usbutils`、`usb-modeswitch`
+- **移动硬盘 / USB 存储**：`kmod-usb-storage` / `kmod-usb-storage-uas` / `kmod-usb-storage-extras`、`kmod-scsi-core`、`block-mount`、`automount`、`luci-app-diskman`；文件系统支持 `ext4` / `vfat` / `msdos` / `exfat` / `ntfs` / `ntfs3` / `btrfs` / `f2fs` / `nfs`，配套 `e2fsprogs` / `ntfs3-mount` / `lsblk`
+- **usb-net 网络共享**：`kmod-usb-net`、`kmod-usb-net-cdc-ether`、`kmod-usb-net-rndis`（手机 USB 网络共享），并补充主流 USB 网卡驱动 `rtl8152` / `asix-ax88179` / `cdc-ncm` / `huawei-cdc-ncm` / `ipheth` / `qmi-wwan` / `cdc-mbim`
+- **ksmbd 网络文件共享（SMB）**：`ksmbd-server` / `ksmbd-hotplug` / `ksmbd-avahi-service` / `kmod-fs-ksmbd` / `luci-app-ksmbd`
+
+> 128M 闪存（原厂 64M UBI 布局）同时容纳 momo、MosDNS、ksmbd、diskman 与 GeoIP/GeoSite 数据可能偏紧，建议优先在 `128M-Ubootmod`（122M）或 `256M` 上使用。
 
 > 代理方案已由 OpenClash 切换为 momo + MosDNS，第三方源码克隆到 `package/custom/`，并在 `diy-part2.sh` 中移除官方 feeds 里的同名旧包以避免冲突。USB 供电控制见上文。
 
