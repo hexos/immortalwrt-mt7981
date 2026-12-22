@@ -54,7 +54,8 @@ echo 0 > /sys/class/gpio/modem_power/value
 
 ## 第三方软件包
 
-- [OpenClash](https://github.com/vernesong/OpenClash)
+- [momo](https://github.com/nikkinikki-org/OpenWrt-momo)：基于 sing-box 的 nftables 透明代理（含 `momo` / `luci-app-momo`）
+- [MosDNS](https://github.com/sbwml/luci-app-mosdns) v5：DNS 分流 / 缓存（含 `mosdns` / `luci-app-mosdns` / `geo2txt` / `v2ray-geoip` / `v2ray-geosite`）
 - [Bandix](https://github.com/timsaya/luci-app-bandix)
 - [luci-theme-aurora](https://github.com/eamonxg/luci-theme-aurora)
 - [luci-app-aurora-config](https://github.com/eamonxg/luci-app-aurora-config)
@@ -63,6 +64,28 @@ echo 0 > /sys/class/gpio/modem_power/value
 - kmod-usb-net-cdc-ether
 - kmod-usb-net-rndis
 - kmod-mtd-rw
+
+> 代理方案已由 OpenClash 切换为 momo + MosDNS，第三方源码克隆到 `package/custom/`，并在 `diy-part2.sh` 中移除官方 feeds 里的同名旧包以避免冲突。USB 供电控制见上文。
+
+---
+
+## 内核特性
+
+- **BBRv3**：移植自 [hexos/87-7.3](https://github.com/hexos/87-7.3) 的 BBRv3 补丁集，按 `KERNEL_PATCHVER` 匹配后放入 `target/linux/generic/backport-<版本>/`，编译出的 `kmod-tcp-bbr` 即为 BBRv3（若内核版本暂无对应补丁集则自动回退到内核自带 BBR v1）。补丁位于 `patches/bbrv3/kernel-<版本>/bbr3/`。
+- **内核调试信息 + BTF + eBPF / CGROUP / XDP**（`Global build settings → Kernel build options`，三个 config 均已设置）：
+
+  ```
+  # CONFIG_KERNEL_DEBUG_INFO_REDUCED is not set
+  CONFIG_KERNEL_DEBUG_INFO=y
+  CONFIG_KERNEL_DEBUG_INFO_BTF=y
+  CONFIG_KERNEL_DEBUG_INFO_BTF_MODULES=y
+  CONFIG_KERNEL_BPF_EVENTS=y
+  CONFIG_KERNEL_CGROUPS=y
+  CONFIG_KERNEL_CGROUP_BPF=y
+  CONFIG_KERNEL_XDP_SOCKETS=y
+  ```
+
+  > `DEBUG_INFO_BTF` 依赖 `DEBUG_INFO=y` 且必须关闭 `DEBUG_INFO_REDUCED`，否则 BTF 选项不出现、也不会生成 `.BTF` section。
 
 ---
 
